@@ -107,10 +107,13 @@ Store.prototype.featureChanged = function(featureId, options = {}) {
   this._changedFeatureIds.add(featureId);
 
   const silent = options.silent != null ? options.silent : this.ctx.options.suppressAPIEvents;
-  if (silent !== true) {
+  // Parts of a MultiFeature report changes under ids that are not in the store;
+  // the MultiFeature itself fires the update for them.
+  const feature = this.get(featureId);
+  if (silent !== true && feature) {
     this.ctx.events.fire(Constants.events.UPDATE, {
       action: options.action ? options.action : Constants.updateActions.CHANGE_COORDINATES,
-      features: [this.get(featureId).toGeoJSON()]
+      features: [feature.toGeoJSON()]
     });
   }
 
