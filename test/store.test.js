@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {spy} from 'sinon';
 
 import Store from '../src/store.js';
+import MultiFeature from '../src/feature_types/multi_feature.js';
 import createFeature from './utils/create_feature.js';
 import getPublicMemberKeys from './utils/get_public_member_keys.js';
 import createMap from './utils/create_map.js';
@@ -112,6 +113,31 @@ test('Store#featureChanged, Store#getChangedIds, Store#clearChangedIds', () => {
   assert.deepEqual(store.getChangedIds(), ['x', 'y'], 'ids do not duplicate');
   store.clearChangedIds();
   assert.deepEqual(store.getChangedIds(), []);
+});
+
+test('Store#featureChanged with a MultiFeature fires one update for the parent', () => {
+  const store = createStore();
+  store.ctx.options.suppressAPIEvents = false;
+  store.ctx.store = store;
+  const multiPolygon = new MultiFeature(store.ctx, {
+    type: 'Feature',
+    id: 'multi',
+    properties: {},
+    geometry: {
+      type: 'MultiPolygon',
+      coordinates: [[[[0, 0], [1, 0], [1, 1], [0, 0]]]]
+    }
+  });
+  store.add(multiPolygon);
+  store.ctx.events.fire.resetHistory();
+
+  multiPolygon.updateCoordinate('0.0.1', 2, 0);
+
+  assert.equal(store.ctx.events.fire.callCount, 1);
+  const [type, payload] = store.ctx.events.fire.firstCall.args;
+  assert.equal(type, 'draw.update');
+  assert.deepEqual(payload.features, [multiPolygon.toGeoJSON()]);
+  assert.deepEqual(payload.features[0].geometry.coordinates[0][0][1], [2, 0]);
 });
 
 test('Store#add, Store#get, Store#getAll', () => {
