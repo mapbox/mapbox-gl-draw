@@ -577,5 +577,23 @@ test('simple_select', async (t) => {
     cleanUp();
   });
 
+  t.test('simple_select - touchend only calls preventDefault when event is cancelable', () => {
+    const nonCancelable = makeTouchEvent(10, 10, { cancelable: false });
+    const nonCancelableSpy = spy(nonCancelable.originalEvent, 'preventDefault');
+    map.fire('touchend', nonCancelable);
+    assert.equal(nonCancelableSpy.callCount, 0, 'does not call preventDefault when cancelable is false');
+
+    const cancelable = makeTouchEvent(10, 10, { cancelable: true });
+    const cancelableSpy = spy(cancelable.originalEvent, 'preventDefault');
+    map.fire('touchend', cancelable);
+    assert.equal(cancelableSpy.callCount, 1, 'calls preventDefault when cancelable is true');
+
+    const synthetic = makeTouchEvent(10, 10);
+    const syntheticSpy = spy(synthetic.originalEvent, 'preventDefault');
+    map.fire('touchend', synthetic);
+    assert.equal(syntheticSpy.callCount, 1, 'calls preventDefault when cancelable is omitted');
+    cleanUp();
+  });
+
   document.body.removeChild(mapContainer);
 });
