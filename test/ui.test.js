@@ -246,3 +246,25 @@ test('ui buttons with all options.controls, no attribution control', async (t) =
 
   cleanup();
 });
+
+test('controlTitles uses control names and replaces the entire title', () => {
+  const controls = {point: true, line_string: true, polygon: true, trash: true, combine_features: true, uncombine_features: true};
+  const {context} = createMockContext({controls});
+  context.options.controlTitles = {
+    point: 'Punto', line_string: 'Línea', polygon: 'Polígono',
+    trash: 'Eliminar', combine_features: 'Combinar', uncombine_features: 'Separar'
+  };
+  const group = ui(context).addButtons();
+  const titles = Array.from(group.querySelectorAll('button'), button => button.title);
+  assert.deepEqual(titles, ['Punto', 'Línea', 'Polígono', 'Eliminar', 'Combinar', 'Separar']);
+  context.container.remove();
+});
+
+test('partial controlTitles keeps default shortcuts and respects hidden controls', () => {
+  const {context} = createMockContext({controls: {point: true, trash: true}});
+  context.options.controlTitles = {trash: '', polygon: 'Polígono'};
+  const group = ui(context).addButtons();
+  const titles = Array.from(group.querySelectorAll('button'), button => button.title);
+  assert.deepEqual(titles, ['Marker tool (1)', '']);
+  context.container.remove();
+});

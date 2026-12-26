@@ -99,6 +99,7 @@ export default function(ctx) {
 
   function addButtons() {
     const controls = ctx.options.controls;
+    const titles = ctx.options.controlTitles || {};
     const controlGroup = document.createElement('div');
     controlGroup.className = `${Constants.classes.CONTROL_GROUP} ${Constants.classes.CONTROL_BASE}`;
 
@@ -108,7 +109,7 @@ export default function(ctx) {
       buttonElements[Constants.types.POINT] = createControlButton(Constants.types.POINT, {
         container: controlGroup,
         className: Constants.classes.CONTROL_BUTTON_POINT,
-        title: `Marker tool ${ctx.options.keybindings ? '(1)' : ''}`,
+        title: titles.point ?? `Marker tool ${ctx.options.keybindings ? '(1)' : ''}`,
         onActivate: () => ctx.events.changeMode(Constants.modes.DRAW_POINT),
         onDeactivate: () => ctx.events.trash()
       });
@@ -119,7 +120,7 @@ export default function(ctx) {
       buttonElements[Constants.types.LINE] = createControlButton(Constants.types.LINE, {
         container: controlGroup,
         className: Constants.classes.CONTROL_BUTTON_LINE,
-        title: `LineString tool ${ctx.options.keybindings ? '(2)' : ''}`,
+        title: titles.line_string ?? `LineString tool ${ctx.options.keybindings ? '(2)' : ''}`,
         onActivate: () => ctx.events.changeMode(Constants.modes.DRAW_LINE_STRING),
         onDeactivate: () => ctx.events.trash()
       });
@@ -129,7 +130,7 @@ export default function(ctx) {
       buttonElements[Constants.types.POLYGON] = createControlButton(Constants.types.POLYGON, {
         container: controlGroup,
         className: Constants.classes.CONTROL_BUTTON_POLYGON,
-        title: `Polygon tool ${ctx.options.keybindings ? '(3)' : ''}`,
+        title: titles.polygon ?? `Polygon tool ${ctx.options.keybindings ? '(3)' : ''}`,
         onActivate: () => ctx.events.changeMode(Constants.modes.DRAW_POLYGON),
         onDeactivate: () => ctx.events.trash()
       });
@@ -139,7 +140,7 @@ export default function(ctx) {
       buttonElements.trash = createControlButton('trash', {
         container: controlGroup,
         className: Constants.classes.CONTROL_BUTTON_TRASH,
-        title: 'Delete',
+        title: titles.trash ?? 'Delete',
         onActivate: () => {
           ctx.events.trash();
         }
@@ -150,7 +151,7 @@ export default function(ctx) {
       buttonElements.combine_features = createControlButton('combineFeatures', {
         container: controlGroup,
         className: Constants.classes.CONTROL_BUTTON_COMBINE_FEATURES,
-        title: 'Combine',
+        title: titles.combine_features ?? 'Combine',
         onActivate: () => {
           ctx.events.combineFeatures();
         }
@@ -161,7 +162,7 @@ export default function(ctx) {
       buttonElements.uncombine_features = createControlButton('uncombineFeatures', {
         container: controlGroup,
         className: Constants.classes.CONTROL_BUTTON_UNCOMBINE_FEATURES,
-        title: 'Uncombine',
+        title: titles.uncombine_features ?? 'Uncombine',
         onActivate: () => {
           ctx.events.uncombineFeatures();
         }
