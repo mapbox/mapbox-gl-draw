@@ -9,10 +9,15 @@ export default function(ctx) {
   let mapLoadedInterval = null;
 
   const setup = {
-    onRemove() {
-      // Stop connect attempt in the event that control is removed before map is loaded
+    stopWaitingForMap() {
+      if (mapLoadedInterval === null) return;
       ctx.map.off('load', setup.connect);
       clearInterval(mapLoadedInterval);
+      mapLoadedInterval = null;
+    },
+    onRemove() {
+      // Stop connect attempt in the event that control is removed before map is loaded
+      setup.stopWaitingForMap();
 
       setup.removeLayers();
       ctx.store.restoreMapConfig();
@@ -30,8 +35,7 @@ export default function(ctx) {
       return this;
     },
     connect() {
-      ctx.map.off('load', setup.connect);
-      clearInterval(mapLoadedInterval);
+      setup.stopWaitingForMap();
       setup.addLayers();
       ctx.store.storeMapConfig();
       ctx.events.addEventListeners();
@@ -59,7 +63,8 @@ export default function(ctx) {
         }
       }
 
-      if (map.loaded()) {
+      // A caller adding Draw to a ready style can opt out of waiting for unrelated tiles.
+      if (ctx.options.waitForMapLoad === false || map.loaded()) {
         setup.connect();
       } else {
         map.on('load', setup.connect);

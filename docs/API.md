@@ -13,11 +13,20 @@ var draw = new MapboxDraw(drawOptions);
 map.addControl(draw);
 ```
 
-**Draw only works after the Mapbox GL JS map has loaded**, so you must interact with Draw only *after* your map's `load` event:
+By default, Draw waits for the Mapbox GL JS map to load. Wait for the map's `load` event before interacting with Draw.
 
 ```js
 map.on('load', function() {
   draw.add({ .. });
+});
+```
+
+If a slow tile source is delaying the first map load, you can add Draw once the style is ready. Draw needs to be able to add sources and layers at the time you call `addControl`.
+
+```js
+map.once('style.load', function() {
+  const draw = new MapboxDraw({ waitForMapLoad: false });
+  map.addControl(draw);
 });
 ```
 
@@ -36,6 +45,7 @@ All of the following options are optional.
 - `modes`, Object: over ride the default modes with your own. `MapboxDraw.modes` can be used to see the default values. More information on custom modes [can be found here](https://github.com/mapbox/mapbox-gl-draw/blob/main/docs/MODES.md).
 - `defaultMode`, String (default: `'simple_select'`): the mode (from `modes`) that user will first land in.
 - `userProperties`, boolean (default: `false`): properties of a feature will also be available for styling and prefixed with `user_`, e.g., `['==', 'user_custom_label', 'Example']`
+- `waitForMapLoad`, boolean (default: `true`): Set to `false` to connect immediately when adding the control to a map with a ready style, even if tiles are still loading.
 - `suppressAPIEvents`, boolean (default: `true`): Whether or not to emit events when calling Draw API methods. If `false`, events will be emitted.
 
 ## Modes
