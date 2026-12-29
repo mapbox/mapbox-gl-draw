@@ -15,6 +15,7 @@ const defaultOptions = {
   modes,
   controls: {},
   userProperties: false,
+  waitForMapLoad: true,
   suppressAPIEvents: true
 };
 

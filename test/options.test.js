@@ -33,6 +33,7 @@ test('Options test', async (t) => {
         combine_features: true,
         uncombine_features: true
       },
+      waitForMapLoad: true,
       suppressAPIEvents: true
     };
     assert.deepEqual(defaultOptions, Draw.options);
@@ -60,6 +61,7 @@ test('Options test', async (t) => {
         combine_features: true,
         uncombine_features: true
       },
+      waitForMapLoad: true,
       suppressAPIEvents: true
     };
 
@@ -87,6 +89,7 @@ test('Options test', async (t) => {
         combine_features: false,
         uncombine_features: false
       },
+      waitForMapLoad: true,
       suppressAPIEvents: true
     };
     assert.deepEqual(defaultOptions, Draw.options);
@@ -113,6 +116,7 @@ test('Options test', async (t) => {
         combine_features: false,
         uncombine_features: false
       },
+      waitForMapLoad: true,
       suppressAPIEvents: true
     };
 
@@ -140,6 +144,7 @@ test('Options test', async (t) => {
         combine_features: true,
         uncombine_features: true
       },
+      waitForMapLoad: true,
       suppressAPIEvents: true
     };
 
@@ -167,6 +172,7 @@ test('Options test', async (t) => {
         combine_features: true,
         uncombine_features: true
       },
+      waitForMapLoad: true,
       suppressAPIEvents: true
     };
     assert.deepEqual(defaultOptions, Draw.options);
